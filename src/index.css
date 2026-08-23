@@ -1,0 +1,103 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500&display=swap");
+@import "tailwindcss";
+
+/* ─── Brand theme tokens ──────────────────────────────────────────────────
+   Exposed as Tailwind utilities, e.g. bg-forest, text-gold, bg-forest/10,
+   font-heading, font-body. Hex values mirror the Fricaa Foods brand system. */
+@theme {
+  --color-forest: #1a6b2f;
+  --color-forest-light: #2e9e4f;
+  --color-gold: #e8b400;
+  --color-cream: #fff8e7;
+  --color-midnight: #1a1a1a;
+
+  --font-heading: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+/* ─── Base styles ─────────────────────────────────────────────────────────── */
+@layer base {
+  body {
+    margin: 0;
+    background: var(--color-cream);
+    color: var(--color-midnight);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+  }
+}
+
+/* ─── Button system (from the Fricaa brand spec) ──────────────────────────── */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3
+      text-sm font-medium font-heading transition-all duration-150
+      active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply bg-forest text-gold hover:opacity-90;
+  }
+  .btn-secondary {
+    @apply bg-gold text-forest hover:opacity-90;
+  }
+  .btn-ghost-green {
+    @apply border-[1.5px] border-forest text-forest hover:bg-forest/10;
+  }
+  .btn-ghost-gold {
+    @apply border-[1.5px] border-gold text-gold hover:bg-white/10;
+  }
+
+  /* Cuisine / filter pill */
+  .pill {
+    @apply whitespace-nowrap rounded-full border px-4 py-1.5 text-[13px]
+      font-medium font-heading transition-all duration-150;
+  }
+
+  /* Form fields (Become a cook) */
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-medium font-heading text-midnight/75;
+  }
+  .field-input {
+    @apply w-full rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm
+      font-body text-midnight outline-none transition focus:border-forest
+      focus:ring-2 focus:ring-forest/30;
+  }
+  .field-input-error {
+    @apply border-red-500 focus:ring-red-500 focus:border-red-500;
+  }
+}
+
+/* ─── Animations ──────────────────────────────────────────────────────────── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Utilities ───────────────────────────────────────────────────────────── */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .animate-fade-in {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+}
