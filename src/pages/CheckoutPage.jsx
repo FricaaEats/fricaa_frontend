@@ -124,26 +124,37 @@ export function CheckoutPage() {
 
     try {
       const { data, error } = await supabase.functions.invoke(
-        "create-payment-intent",
-        {
-          body: {
-            cartItems: items.map((i) => ({
-              food_id: i.dish.id,
-              quantity: i.qty,
-            })),
-            deliveryDetails: {
-              name: form.name,
-              email: form.email,
-              phone: form.phone,
-              address: fullAddress,
-            },
-          },
-        },
-      );
+  "create-payment-intent",
+  {
+    body: {
+      cartItems: items.map((i) => ({
+        food_id: i.dish.id,
+        quantity: i.qty,
+      })),
+      deliveryDetails: {
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        address: fullAddress,
+      },
+      deliveryLat: coords.lat,
+      deliveryLng: coords.lng,
+      ageConfirmed,
+      captchaToken,
+    },
+  },
+);
 
       if (error || !data?.url) {
-        throw new Error(error?.message ?? "No checkout URL returned.");
-      }
+  let message = error?.message ?? "No checkout URL returned.";
+  try {
+    const body = await error?.context?.json();
+    if (body?.error) message = body.error;
+  } catch {
+    // fall back to the generic message
+  }
+  throw new Error(message);
+}
 
       window.location.href = data.url;
     } catch (err) {
