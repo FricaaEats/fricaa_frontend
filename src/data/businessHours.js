@@ -4,7 +4,7 @@
 export const BUSINESS_HOURS = {
   0: { open: 9, close: 20 }, // Sunday    12pm–8pm
   1: { open: 9, close: null }, // Monday  closed
-  2: { open: 9, close: 20 }, // Tuesday   11am–8pm
+  2: { open: 9, close: 23 }, // Tuesday   11am–8pm
   3: { open: 9, close: 20 }, // Wednesday
   4: { open: 9, close: 20 }, // Thursday
   5: { open: 9, close: 20 }, // Friday    11am–9pm

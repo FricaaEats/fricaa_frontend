@@ -12,6 +12,12 @@ import { geocodeAddress } from "../lib/geocode.js";
 import { isInDeliveryArea, NANAIMO_BBOX } from "../lib/deliveryArea.js";
 
 const DELIVERY_FEE = 5;
+// BC prepared food/delivery is GST-only (5%), no PST — see PST Bulletin 120.
+// Matches the GST_TAX_RATE_ID applied server-side in create-payment-intent.
+// Shown here purely for display so this page's total matches what Stripe's
+// checkout page actually charges — the real tax calculation and the actual
+// charge always happen server-side, this is not the source of truth.
+const GST_RATE = 0.05;
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAD4AbuUKNNwGQ6gb";
 
 export function CheckoutPage() {
@@ -200,7 +206,14 @@ export function CheckoutPage() {
   }
 
   const subtotal = total;
-  const grandTotal = subtotal + DELIVERY_FEE;
+  // GST applied on subtotal + delivery combined, matching how
+  // create-payment-intent taxes each line item server-side. Stripe rounds
+  // tax per line item rather than on one combined figure, so this can be a
+  // cent or two off from what Stripe's own checkout page shows — cosmetic
+  // only, the actual charge is always computed server-side, never here.
+  const preTaxTotal = subtotal + DELIVERY_FEE;
+  const gst = preTaxTotal * GST_RATE;
+  const grandTotal = preTaxTotal + gst;
 
   return (
     <main className="min-h-screen bg-cream px-5 py-12 md:px-20">
@@ -263,6 +276,10 @@ export function CheckoutPage() {
               <div className="flex justify-between text-midnight/60">
                 <span>Delivery fee</span>
                 <span>${DELIVERY_FEE.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-midnight/60">
+                <span>GST (5%)</span>
+                <span>${gst.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-base font-medium text-midnight">
                 <span>Total</span>
