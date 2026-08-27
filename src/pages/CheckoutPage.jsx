@@ -216,6 +216,7 @@ export function CheckoutPage() {
   const grandTotal = preTaxTotal + gst;
 
   return (
+
     <main className="min-h-screen bg-cream px-5 py-12 md:px-20">
       <div className="mx-auto max-w-[720px]">
         <h1 className="mb-8 text-3xl font-medium text-midnight">Checkout</h1>
@@ -250,7 +251,8 @@ export function CheckoutPage() {
                         aria-label="Increase quantity"
                         className="flex h-6 w-6 items-center justify-center rounded-full border border-black/15 transition-all duration-150 hover:bg-neutral-50 active:scale-95"
                       >
-                        <Plus size={12} />
+
+                        <Plus size={11} />
                       </button>
                     </div>
                     <span className="w-20 text-right text-sm font-medium text-midnight">
