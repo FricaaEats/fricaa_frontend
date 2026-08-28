@@ -123,25 +123,24 @@ export function BecomeCookPage() {
       pickupLng = fallback.lng;
     }
   }
-
-  const { error } = await supabase.rpc("submit_vendor_application", {
-    p_full_name: `${form.firstName} ${form.lastName}`.trim(),
-    p_email: form.email,
-    p_phone: form.phone || null,
-    p_pickup_street: pickupStreet || null,
-    p_pickup_city: form.pickupCity || null,
-    p_pickup_postal_code: form.pickupPostalCode || null,
-    p_pickup_lat: pickupLat ?? null,
-    p_pickup_lng: pickupLng ?? null,
-    p_cuisine_type: form.cuisineType || null,
-    p_has_food_cert: form.foodHandler === "Yes",
-    p_available_days: form.availableDays.join(", ") || null,
-    p_turnaround_time: form.turnaround || null,
-    p_min_order_value: form.minOrder ? Number(form.minOrder) : null,
-    p_own_delivery: form.ownDelivery === "Yes",
-    p_food_ids: foodIds,
-    p_age_confirmed: form.ageConfirmed,
-  });
+const { error } = await supabase.rpc("submit_vendor_application", {
+  p_full_name: `${form.firstName} ${form.lastName}`.trim(),
+  p_email: form.email,
+  p_phone: form.phone || null,
+  p_pickup_street: form.pickupStreet || null,
+  p_pickup_city: form.pickupCity || null,
+  p_pickup_postal_code: form.pickupPostalCode || null,
+  p_pickup_lat: form.pickupLat ?? null,
+  p_pickup_lng: form.pickupLng ?? null,
+  p_cuisine_type: form.cuisineType || null,
+  p_has_food_cert: form.foodHandler === "Yes",
+  p_available_days: form.availableDays.join(", ") || null,
+  p_turnaround_time: form.turnaround || null,
+  p_min_order_value: form.minOrder ? Number(form.minOrder) : null,
+  p_own_delivery: form.ownDelivery === "Yes",
+  p_food_ids: foodIds,
+  p_age_confirmed: form.ageConfirmed,
+});
 
   if (error) {
     setSubmitError(
