@@ -86,6 +86,19 @@ export function CheckoutPage() {
 
   async function handlePay() {
     const fieldErrors = validateCheckoutForm(form);
+
+    
+  if (Object.keys(fieldErrors).length > 0) {
+    setErrors(fieldErrors);
+    // Scroll to the first invalid field so the error is actually visible,
+    // instead of silently doing nothing if it's above/below the fold.
+    const firstErrorField = Object.keys(fieldErrors)[0];
+    document.getElementById(firstErrorField)?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+    return;
+  }
     if (Object.keys(fieldErrors).length > 0) {
       setErrors(fieldErrors);
       return;
