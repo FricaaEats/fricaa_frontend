@@ -143,6 +143,24 @@ const { error } = await supabase.rpc("submit_vendor_application", {
 });
 
   if (error) {
+  setSubmitError(
+    error.message?.includes("AGE_NOT_CONFIRMED")
+      ? "You must confirm you are 18 or older to apply as a cook."
+      : error.message?.includes("NO_DISHES")
+      ? "Please select at least one dish you can cook."
+      : "Something went wrong. Please try again."
+  );
+  setSubmitting(false);
+} else {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+  setSubmitted(true);
+}
+
+  if (error) {
     setSubmitError(
       error.message?.includes("NO_DISHES")
         ? "Please select at least one dish you can cook."
@@ -206,7 +224,10 @@ const { error } = await supabase.rpc("submit_vendor_application", {
     <button
       type="button"
       onClick={goNext}
-      disabled={step === 2 && Object.keys(form.selectedDishes || {}).length === 0}
+      disabled={
+  (step === 2 && Object.keys(form.selectedDishes || {}).length === 0) ||
+  (step === TOTAL_STEPS && !form.ageConfirmed)
+}
       className="btn btn-primary px-6 py-2.5"
     >
       Continue
@@ -215,6 +236,7 @@ const { error } = await supabase.rpc("submit_vendor_application", {
     <button
       type="button"
       disabled={!form.agreedToTerms || !form.privacyAgreed || !form.ageConfirmed || submitting}
+    
       onClick={handleSubmit}
       className="btn btn-primary px-6 py-2.5"
     >

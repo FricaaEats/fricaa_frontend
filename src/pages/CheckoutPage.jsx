@@ -46,6 +46,7 @@ export function CheckoutPage() {
   const [tosAgreed, setTosAgreed] = useState(false);
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [serviceAreaConfirmed, setServiceAreaConfirmed] = useState(false);
+  const [smsOptIn, setSmsOptIn] = useState(false);
 
   // ── Captcha state + widget mount ──
   const [captchaToken, setCaptchaToken] = useState(null);
@@ -155,6 +156,7 @@ export function CheckoutPage() {
         email: form.email,
         phone: form.phone,
         address: fullAddress,
+        smsOptIn,
       },
       deliveryLat: coords.lat,
       deliveryLng: coords.lng,
@@ -334,7 +336,7 @@ export function CheckoutPage() {
                     placeholder="ada@example.com"
                   />
                 </Field>
-                <Field label="Phone number" htmlFor="phone" error={errors.phone}>
+                <Field label="Mobile number (for text updates)" htmlFor="phone" error={errors.phone}>
                   <input
                     id="phone"
                     type="tel"
@@ -446,6 +448,35 @@ export function CheckoutPage() {
                   className="mt-0.5 accent-forest"
                 />
                 <span>I understand Fricaa Foods currently only delivers within Nanaimo, BC.</span>
+              </label>
+
+              <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
+                <input
+                  type="checkbox"
+                  checked={smsOptIn}
+                  onChange={(e) => setSmsOptIn(e.target.checked)}
+                  className="mt-0.5 accent-forest"
+                />
+                <span>
+                  Text me order updates from Fricaa Foods. Msg & data rates may apply. Reply STOP to opt out.{" "}
+                  <Link
+                    to="/terms-of-service"
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-forest hover:underline"
+                  >
+                    Terms
+                    <ExternalLink size={12} />
+                  </Link>
+                  {" "}and{" "}
+                  <Link
+                    to="/privacy-policy"
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-forest hover:underline"
+                  >
+                    Privacy
+                    <ExternalLink size={12} />
+                  </Link>
+                </span>
               </label>
             </div>
           </div>
