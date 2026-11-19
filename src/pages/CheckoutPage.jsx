@@ -47,6 +47,8 @@ export function CheckoutPage() {
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [serviceAreaConfirmed, setServiceAreaConfirmed] = useState(false);
   const [smsOptIn, setSmsOptIn] = useState(false);
+  const [discountCode, setDiscountCode] = useState("");
+  const [discountError, setDiscountError] = useState(null);
 
   // ── Captcha state + widget mount ──
   const [captchaToken, setCaptchaToken] = useState(null);
@@ -162,19 +164,29 @@ export function CheckoutPage() {
       deliveryLng: coords.lng,
       ageConfirmed,
       captchaToken,
+      discountCode: discountCode || undefined,
     },
   },
 );
 
-      if (error || !data?.url) {
-  let message = error?.message ?? "No checkout URL returned.";
+      if (error) {
+  let message = error?.message ?? "Payment failed. Please try again.";
   try {
     const body = await error?.context?.json();
+    if (body?.error === 'invalid_discount_code') {
+      setDiscountError("That code isn't valid or has expired.");
+      setPaying(false);
+      return;
+    }
     if (body?.error) message = body.error;
   } catch {
     // fall back to the generic message
   }
   throw new Error(message);
+}
+
+      if (!data?.url) {
+  throw new Error("No checkout URL returned.");
 }
 
       window.location.href = data.url;
@@ -384,6 +396,18 @@ export function CheckoutPage() {
                     value={addressLine2}
                     onChange={(e) => setAddressLine2(e.target.value)}
                     placeholder="Unit 121"
+                  />
+                </Field>
+                <Field label="Discount code (optional)" htmlFor="discountCode" error={discountError}>
+                  <input
+                    id="discountCode"
+                    className="field-input"
+                    value={discountCode}
+                    onChange={(e) => {
+                      setDiscountCode(e.target.value);
+                      setDiscountError(null);
+                    }}
+                    placeholder="Enter code"
                   />
                 </Field>
               </div>
