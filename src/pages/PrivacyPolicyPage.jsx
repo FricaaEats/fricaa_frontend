@@ -167,11 +167,11 @@ export function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <div className="bg-gold/10 border-l-4 border-gold p-4 mt-8 mb-4">
+          {/* <div className="bg-gold/10 border-l-4 border-gold p-4 mt-8 mb-4">
             <p className="text-sm text-midnight/80">
               <strong>Note:</strong> This privacy policy is a structural draft and should be reviewed by legal counsel before publication, particularly regarding data retention, cross-border storage, and BC PIPA / PIPEDA compliance.
             </p>
-          </div>
+          </div> */}
         </div>
       </div>
     </main>

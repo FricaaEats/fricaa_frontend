@@ -224,11 +224,11 @@ export function TermsOfServicePage() {
             </p>
           </section>
 
-          <div className="bg-gold/10 border-l-4 border-gold p-4 mt-8 mb-4">
+          {/* <div className="bg-gold/10 border-l-4 border-gold p-4 mt-8 mb-4">
             <p className="text-sm text-midnight/80">
               <strong>Note:</strong> These terms are a structural draft and should be reviewed by legal counsel before publication, particularly regarding liability, BC consumer protection law, and food safety compliance.
             </p>
-          </div>
+          </div> */}
         </div>
       </div>
     </main>
