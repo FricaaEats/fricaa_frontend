@@ -1,0 +1,3 @@
+Customers opt in on the checkout page at http://localhost:5174/checkout. The phone field is labelled "Mobile number (for text updates)". Below the form is an optional, unchecked checkbox: "Text me order updates from Fricaa Foods. Msg & data rates may apply. Reply STOP to opt out." followed by links to our Terms of Service and Privacy Policy. Ticking it is not required to place an order.
+
+We send only order-related messages: an order received confirmation (with the total), a notice when the order is out for delivery, a delivery guarantee (if the order does not arrive within 45 minutes, the customer receives 30% off their next order), and a discount code if a delivery is late. Customers can reply STOP to opt out, START to opt back in, or HELP for help.
