@@ -14,6 +14,7 @@ import { NotFoundPage } from "./pages/NotFoundPage.jsx";
 import { PrivacyPolicyPage } from "./pages/PrivacyPolicyPage.jsx";
 import { TermsOfServicePage } from "./pages/TermsOfServicePage.jsx";
 import { ClosedBanner } from "./components/ClosedBanner.jsx";
+import { QuizPage } from "./pages/QuizPage.jsx";
 
 export default function App() {
   return (
@@ -34,6 +35,8 @@ export default function App() {
           <Route path="/order-confirmed" element={<OrderConfirmedPage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+          <Route path="/quiz" element={<QuizPage />} />
+          <Route path="/special-quiz" element={<QuizPage special />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
