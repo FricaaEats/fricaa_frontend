@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, X } from "lucide-react";
 import { shuffle } from "../../lib/shuffle.js";
 import { quizCall } from "../../lib/quizApi.js";
@@ -10,7 +10,11 @@ const ERROR_TEXT = {
   network_error: "Connection problem. Please try again.",
 };
 
-// phase: open → submitting → answered → moving (Next pressed) → (parent swaps card)
+// How long "Time's up" stays on screen before the quiz moves on by itself.
+const AUTO_ADVANCE_MS = 2000;
+
+// phase: open → submitting → answered (player answered) → moving (Next pressed) → (parent swaps card)
+//        open → submitting → pausing (timed out, auto-advance pending) → moving → (parent swaps card)
 export function QuestionCard({ data, onPersist, onServerState, onLost }) {
   const { attemptToken, question, total } = data;
   // Server already shuffles; shuffle again here so a reload always re-orders.
@@ -22,12 +26,21 @@ export function QuestionCard({ data, onPersist, onServerState, onLost }) {
   const [score, setScore] = useState(data.score);
   const [finalResp, setFinalResp] = useState(null);
   const [error, setError] = useState(null);
-  // Synchronous guard: a double click must not send two answers.
-  const lockRef = useRef(false);
+  // Set on the first submission for this question (click or timeout); any later
+  // submission for the same question is ignored. Cleared only when a failed call
+  // returns the card to "open", so the player can retry.
+  const submittedRef = useRef(false);
+  // Pending auto-advance after a timeout. Cleared on unmount and question change.
+  const advanceTimerRef = useRef(null);
+
+  useEffect(() => {
+    submittedRef.current = false;
+    return () => clearTimeout(advanceTimerRef.current);
+  }, [question.index]);
 
   function stop(code, backTo) {
     if (backTo === "open") {
-      lockRef.current = false;
+      submittedRef.current = false;
       setChosen(null);
     }
     setPhase(backTo);
@@ -40,8 +53,8 @@ export function QuestionCard({ data, onPersist, onServerState, onLost }) {
 
   // optionId null = the timer ran out.
   async function submit(optionId) {
-    if (lockRef.current) return;
-    lockRef.current = true;
+    if (submittedRef.current) return;
+    submittedRef.current = true;
     setChosen(optionId);
     setPhase("submitting");
     setError(null);
@@ -65,12 +78,26 @@ export function QuestionCard({ data, onPersist, onServerState, onLost }) {
     setFeedback(resp.feedback);
     setScore(resp.score);
     setFinalResp(resp.finished ? resp : null);
+
+    if (resp.feedback?.timedOut === true) {
+      // Ran out of time: show the feedback, then move on by itself. The final
+      // response is passed in directly so the timer never reads stale state.
+      const final = resp.finished ? resp : null;
+      setPhase("pausing");
+      advanceTimerRef.current = setTimeout(() => {
+        advanceTimerRef.current = null;
+        moveOn(final);
+      }, AUTO_ADVANCE_MS);
+      return;
+    }
     setPhase("answered");
   }
 
-  async function goNext() {
-    if (finalResp) {
-      onServerState(finalResp);
+  // Shared by the button and the timeout auto-advance. `final` is the result
+  // already returned with the last answer, if there is one.
+  async function moveOn(final) {
+    if (final) {
+      onServerState(final);
       return;
     }
     setPhase("moving");
@@ -79,7 +106,8 @@ export function QuestionCard({ data, onPersist, onServerState, onLost }) {
     onServerState(resp);
   }
 
-  const answered = phase === "answered" || phase === "moving";
+  const answered = phase === "answered" || phase === "pausing" || phase === "moving";
+  const movingOn = feedback?.timedOut === true && (phase === "pausing" || phase === "moving");
 
   function optionClass(o) {
     if (phase === "open") {
@@ -121,6 +149,8 @@ export function QuestionCard({ data, onPersist, onServerState, onLost }) {
 
       <h2 className="text-xl font-medium leading-snug text-midnight">{question.text}</h2>
 
+       {phase === "open" && <HintBox hint={question.hint} />}
+
       <div className="flex flex-col gap-3">
         {options.map((o) => {
           const showCheck =
@@ -146,8 +176,6 @@ export function QuestionCard({ data, onPersist, onServerState, onLost }) {
         })}
       </div>
 
-      {phase === "open" && <HintBox hint={question.hint} />}
-
       {verdict && (
         <p
           role="status"
@@ -162,12 +190,12 @@ export function QuestionCard({ data, onPersist, onServerState, onLost }) {
       {answered && (
         <button
           type="button"
-          onClick={goNext}
-          disabled={phase === "moving"}
+          onClick={() => moveOn(finalResp)}
+          disabled={phase === "pausing" || phase === "moving"}
           className="btn btn-primary w-full py-3 text-base"
         >
           {phase === "moving" && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
-          {finalResp ? "See my result" : "Next question"}
+          {movingOn ? "Moving on…" : finalResp ? "See my result" : "Next question"}
         </button>
       )}
     </div>

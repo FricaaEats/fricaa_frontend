@@ -7,9 +7,11 @@ import { useBusinessHours } from "../hooks/useBusinessHours.js";
 import { supabase } from "../lib/supabase.ts";
 import { AddressAutofill } from "@mapbox/search-js-react";
 import { Field } from "../components/cook/Field.jsx";
+import { SmsConsentCheckbox } from "../components/SmsConsentCheckbox.jsx";
 import { validateCheckoutForm } from "../lib/formValidation.js";
 import { geocodeAddress } from "../lib/geocode.js";
 import { isInDeliveryArea, NANAIMO_BBOX } from "../lib/deliveryArea.js";
+import { loadSavedCustomer, saveCustomer, clearSavedCustomer } from "../lib/savedCustomer.js";
 
 const DELIVERY_FEE = 5;
 // BC prepared food/delivery is GST-only (5%), no PST — see PST Bulletin 120.
@@ -26,25 +28,31 @@ export function CheckoutPage() {
   const [deliveryCoords, setDeliveryCoords] = useState({ lat: null, lng: null });
 
   
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    address: "",
-  });
+  // Device-local "Remember my details" — read once on mount (lazy init, so the
+  // form never flashes empty). Every field stays editable after prefill.
+  const [savedOnLoad] = useState(() => loadSavedCustomer());
+  const [form, setForm] = useState(() => ({
+    name: savedOnLoad?.name ?? "",
+    email: savedOnLoad?.email ?? "",
+    phone: savedOnLoad?.phone ?? "",
+    address: savedOnLoad?.address ?? "",
+  }));
+  const [showWelcome, setShowWelcome] = useState(() => Boolean(savedOnLoad?.name));
+  const returningName = savedOnLoad?.name?.trim().split(/\s+/)[0] ?? "";
+  const [rememberDetails, setRememberDetails] = useState(true);
   // Kept separate from `form.address` — Mapbox's address search intentionally
   // doesn't match on apartment/unit numbers (most geocoders can't reliably
   // index every unit in every building), so it has to be its own field that
   // the person fills in by hand after picking their street address. The two
   // get combined into one string right before the order is sent — see
   // handlePay.
-  const [addressLine2, setAddressLine2] = useState("");
+  const [addressLine2, setAddressLine2] = useState(() => savedOnLoad?.unit ?? "");
   const [errors, setErrors] = useState({});
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState(null);
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
-  const [tosAgreed, setTosAgreed] = useState(false);
-  const [privacyAgreed, setPrivacyAgreed] = useState(false);
+  // One box covers Terms + Privacy. The Terms state the 18+ requirement, so
+  // agreeing to them is the age attestation too (see ageConfirmed in the body).
+  const [termsAgreed, setTermsAgreed] = useState(false);
   const [serviceAreaConfirmed, setServiceAreaConfirmed] = useState(false);
   const [smsOptIn, setSmsOptIn] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
@@ -136,6 +144,21 @@ export function CheckoutPage() {
       return;
     }
 
+    // Remember or forget the details now, after validation has passed and
+    // before handing off to Stripe. Saving here (not after payment) means a
+    // declined card still returns the customer to a filled-in form.
+    if (rememberDetails) {
+      saveCustomer({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        address: form.address.trim(),
+        unit: addressLine2.trim(),
+      });
+    } else {
+      clearSavedCustomer();
+    }
+
     // Fold the unit/apartment number into one delivery-address string —
     // "Unit 121 - 1720 Dufferin Crescent, Nanaimo, BC ...". Only prefix it
     // when the person actually filled it in; leave the address untouched
@@ -162,7 +185,10 @@ export function CheckoutPage() {
       },
       deliveryLat: coords.lat,
       deliveryLng: coords.lng,
-      ageConfirmed,
+      // Always true here: the Pay button is disabled until termsAgreed, and
+      // the Terms state the 18+ requirement. Kept in the body because
+      // create-payment-intent still rejects requests without it.
+      ageConfirmed: true,
       captchaToken,
       discountCode: discountCode || undefined,
     },
@@ -327,6 +353,25 @@ export function CheckoutPage() {
             <h2 className="mb-4 text-lg font-medium text-midnight">
               Delivery details
             </h2>
+            {showWelcome && (
+              <p className="mb-4 flex flex-wrap items-center gap-x-2 text-sm font-body text-midnight/70">
+                <span className="truncate">Welcome back, <span className="font-medium text-midnight">{returningName}</span></span>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearSavedCustomer();
+                    setForm({ name: "", email: "", phone: "", address: "" });
+                    setAddressLine2("");
+                    setErrors({});
+                    setShowWelcome(false);
+                  }}
+                  className="text-forest underline underline-offset-2 hover:text-forest-light"
+                >
+                  Not you?
+                </button>
+              </p>
+            )}
             <form onSubmit={(e) => e.preventDefault()} noValidate className="flex flex-col gap-4">
               <div className="flex flex-col gap-4">
                 <Field label="Full name" htmlFor="name" error={errors.name}>
@@ -413,22 +458,26 @@ export function CheckoutPage() {
               </div>
             </form>
 
+            <label
+              htmlFor="rememberDetails"
+              className="mt-4 flex cursor-pointer items-center gap-3 py-1 text-sm font-body text-midnight/80"
+            >
+              <input
+                id="rememberDetails"
+                type="checkbox"
+                checked={rememberDetails}
+                onChange={(e) => setRememberDetails(e.target.checked)}
+                className="h-5 w-5 accent-forest"
+              />
+              <span>Remember my details for next time</span>
+            </label>
+
             <div className="mt-6 space-y-3">
               <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
                 <input
                   type="checkbox"
-                  checked={ageConfirmed}
-                  onChange={(e) => setAgeConfirmed(e.target.checked)}
-                  className="mt-0.5 accent-forest"
-                />
-                <span>I confirm I am 18 years of age or older.</span>
-              </label>
-
-              <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
-                <input
-                  type="checkbox"
-                  checked={tosAgreed}
-                  onChange={(e) => setTosAgreed(e.target.checked)}
+                  checked={termsAgreed}
+                  onChange={(e) => setTermsAgreed(e.target.checked)}
                   className="mt-0.5 accent-forest"
                 />
                 <span>
@@ -441,18 +490,7 @@ export function CheckoutPage() {
                     Terms of Service
                     <ExternalLink size={14} />
                   </Link>
-                </span>
-              </label>
-
-              <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
-                <input
-                  type="checkbox"
-                  checked={privacyAgreed}
-                  onChange={(e) => setPrivacyAgreed(e.target.checked)}
-                  className="mt-0.5 accent-forest"
-                />
-                <span>
-                  I agree to the{" "}
+                  {" "}and{" "}
                   <Link
                     to="/privacy-policy"
                     target="_blank"
@@ -474,34 +512,7 @@ export function CheckoutPage() {
                 <span>I understand Fricaa Foods currently only delivers within Nanaimo, BC.</span>
               </label>
 
-              <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
-                <input
-                  type="checkbox"
-                  checked={smsOptIn}
-                  onChange={(e) => setSmsOptIn(e.target.checked)}
-                  className="mt-0.5 accent-forest"
-                />
-                <span>
-                  Text me order updates from Fricaa Foods. Msg & data rates may apply. Reply STOP to opt out.{" "}
-                  <Link
-                    to="/terms-of-service"
-                    target="_blank"
-                    className="inline-flex items-center gap-1 text-forest hover:underline"
-                  >
-                    Terms
-                    <ExternalLink size={12} />
-                  </Link>
-                  {" "}and{" "}
-                  <Link
-                    to="/privacy-policy"
-                    target="_blank"
-                    className="inline-flex items-center gap-1 text-forest hover:underline"
-                  >
-                    Privacy
-                    <ExternalLink size={12} />
-                  </Link>
-                </span>
-              </label>
+              <SmsConsentCheckbox checked={smsOptIn} onChange={(e) => setSmsOptIn(e.target.checked)} />
             </div>
           </div>
 
@@ -515,7 +526,7 @@ export function CheckoutPage() {
           <button
             type="button"
             onClick={handlePay}
-            disabled={!ageConfirmed || !tosAgreed || !privacyAgreed || !serviceAreaConfirmed || paying || !captchaToken}
+            disabled={!termsAgreed || !serviceAreaConfirmed || paying || !captchaToken}
             className="btn btn-primary w-full py-4 text-base disabled:opacity-50"
           >
             {paying ? "Redirecting to payment…" : `Pay $${grandTotal.toFixed(2)} CAD`}

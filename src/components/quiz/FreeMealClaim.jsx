@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { AddressAutofill } from "@mapbox/search-js-react";
 import { supabase } from "../../lib/supabase.ts";
 import { Field } from "../cook/Field.jsx";
+import { SmsConsentCheckbox } from "../SmsConsentCheckbox.jsx";
 import { FoodImage } from "../FoodImage.jsx";
 import { useBusinessHours } from "../../hooks/useBusinessHours.js";
 import { validateCheckoutForm } from "../../lib/formValidation.js";
@@ -28,9 +29,9 @@ export function FreeMealClaim({ attemptToken, claimToken, email, special }) {
   const [addressLine2, setAddressLine2] = useState("");
   const [deliveryCoords, setDeliveryCoords] = useState({ lat: null, lng: null });
   const [errors, setErrors] = useState({});
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
-  const [tosAgreed, setTosAgreed] = useState(false);
-  const [privacyAgreed, setPrivacyAgreed] = useState(false);
+  // One box covers Terms + Privacy; the Terms state the 18+ requirement.
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const [serviceAreaConfirmed, setServiceAreaConfirmed] = useState(false);
   const [smsOptIn, setSmsOptIn] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
   const [formError, setFormError] = useState(null);
@@ -98,7 +99,7 @@ export function FreeMealClaim({ attemptToken, claimToken, email, special }) {
       return;
     }
 
-    if (!ageConfirmed || !tosAgreed || !privacyAgreed) {
+    if (!termsAgreed || !serviceAreaConfirmed) {
       setFormError("Please tick the boxes above to continue.");
       return;
     }
@@ -143,7 +144,10 @@ export function FreeMealClaim({ attemptToken, claimToken, email, special }) {
         },
         deliveryLat: coords.lat,
         deliveryLng: coords.lng,
-        ageConfirmed,
+        // Always true here: the claim is blocked until termsAgreed, and the
+        // Terms state the 18+ requirement. claim-free-meal still rejects
+        // requests without it.
+        ageConfirmed: true,
         captchaToken,
       },
     });
@@ -324,18 +328,8 @@ export function FreeMealClaim({ attemptToken, claimToken, email, special }) {
             <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
               <input
                 type="checkbox"
-                checked={ageConfirmed}
-                onChange={(e) => setAgeConfirmed(e.target.checked)}
-                className="mt-0.5 accent-forest"
-              />
-              <span>I confirm I am 18 years of age or older.</span>
-            </label>
-
-            <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
-              <input
-                type="checkbox"
-                checked={tosAgreed}
-                onChange={(e) => setTosAgreed(e.target.checked)}
+                checked={termsAgreed}
+                onChange={(e) => setTermsAgreed(e.target.checked)}
                 className="mt-0.5 accent-forest"
               />
               <span>
@@ -343,19 +337,8 @@ export function FreeMealClaim({ attemptToken, claimToken, email, special }) {
                 <Link to="/terms-of-service" target="_blank" className="inline-flex items-center gap-1 text-forest hover:underline">
                   Terms of Service
                   <ExternalLink size={14} />
-                </Link>
-              </span>
-            </label>
-
-            <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
-              <input
-                type="checkbox"
-                checked={privacyAgreed}
-                onChange={(e) => setPrivacyAgreed(e.target.checked)}
-                className="mt-0.5 accent-forest"
-              />
-              <span>
-                I agree to the{" "}
+                </Link>{" "}
+                and{" "}
                 <Link to="/privacy-policy" target="_blank" className="inline-flex items-center gap-1 text-forest hover:underline">
                   Privacy Policy
                   <ExternalLink size={14} />
@@ -366,23 +349,14 @@ export function FreeMealClaim({ attemptToken, claimToken, email, special }) {
             <label className="flex items-start gap-2 text-sm font-body text-midnight/80">
               <input
                 type="checkbox"
-                checked={smsOptIn}
-                onChange={(e) => setSmsOptIn(e.target.checked)}
+                checked={serviceAreaConfirmed}
+                onChange={(e) => setServiceAreaConfirmed(e.target.checked)}
                 className="mt-0.5 accent-forest"
               />
-              <span>
-                Text me order updates from Fricaa Foods. Msg & data rates may apply. Reply STOP to opt out.{" "}
-                <Link to="/terms-of-service" target="_blank" className="inline-flex items-center gap-1 text-forest hover:underline">
-                  Terms
-                  <ExternalLink size={12} />
-                </Link>{" "}
-                and{" "}
-                <Link to="/privacy-policy" target="_blank" className="inline-flex items-center gap-1 text-forest hover:underline">
-                  Privacy
-                  <ExternalLink size={12} />
-                </Link>
-              </span>
+              <span>I understand Fricaa Foods currently only delivers within Nanaimo, BC.</span>
             </label>
+
+            <SmsConsentCheckbox checked={smsOptIn} onChange={(e) => setSmsOptIn(e.target.checked)} />
           </div>
 
           <div ref={captchaRef} />

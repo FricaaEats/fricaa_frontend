@@ -1,10 +1,12 @@
+import { EFFECTIVE_DATE, SUPPORT_EMAIL } from "../lib/smsConsent.js";
+
 export function TermsOfServicePage() {
   return (
     <main className="min-h-screen bg-cream px-5 py-12 md:px-20">
       <div className="mx-auto max-w-3xl">
         <h1 className="mb-2 text-4xl font-heading font-medium text-midnight">Terms of Service</h1>
         <p className="text-sm text-midnight/60 mb-8">
-          Effective date: August 6, 2026 | Fricaa Foods | Governing law: Province of British Columbia, Canada
+          Effective date: {EFFECTIVE_DATE} | Fricaa Foods | Governing law: Province of British Columbia, Canada
         </p>
 
         <div className="space-y-6">
@@ -22,7 +24,7 @@ export function TermsOfServicePage() {
           <section>
             <h2 className="text-2xl font-heading font-medium text-midnight mt-8 mb-4">2. Who Can Use the Platform</h2>
             <ul className="list-disc pl-6 text-midnight/80 space-y-2">
-              <li>You must be 18 years or older to create an account</li>
+              <li>You must be 18 years of age or older to place an order or use the Platform. By agreeing to these Terms at checkout (or when applying as a Cook or Driver), you confirm that you are 18 or older</li>
               <li>You must provide accurate account information, including date of birth for age verification</li>
               <li>One account per person; you are responsible for your account security</li>
               <li>Fricaa Foods reserves the right to suspend or terminate accounts for violations</li>
@@ -200,17 +202,43 @@ export function TermsOfServicePage() {
           <section>
             <h2 className="text-2xl font-heading font-medium text-midnight mt-8 mb-4">11. Privacy & Communications</h2>
             <p className="text-midnight/80 mb-3">
-              By creating an account or placing an order, you agree to receive electronic messages from Fricaa Foods — including email and, once enabled, SMS/MMS text messages — related to order confirmations, status updates, account notices, and transactional communications. This is required to use the Platform.
+              By creating an account or placing an order, you agree to receive electronic messages from Fricaa Foods by email related to order confirmations, status updates, account notices, and transactional communications. This is required to use the Platform.
             </p>
             <p className="text-midnight/80 mb-3">
               Please see our Privacy Policy for details on how we collect, use, and protect your information.
             </p>
+
+            <h3 className="text-lg font-semibold text-midnight/90 mt-6 mb-3">11.1 Text message (SMS) updates</h3>
+            <div className="space-y-3 text-midnight/80">
+              <p><strong>Program:</strong> Fricaa Foods Order Updates.</p>
+              <p>
+                <strong>How you join:</strong> at checkout you can tick the optional box "Text me order updates from Fricaa Foods. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out." You do not have to tick it to place an order.
+              </p>
+              <p>
+                <strong>What we send:</strong> texts about your own order only: that we received it, that it is out for delivery, our on-time delivery guarantee, and, if your delivery is late, a one-time discount code for your next order. We do not send marketing texts.
+              </p>
+              <p>
+                <strong>How often:</strong> message frequency varies by order, usually 3 messages per order (4 if a delivery is late).
+              </p>
+              <p>
+                <strong>Cost:</strong> message and data rates may apply.
+              </p>
+              <p>
+                <strong>Opting out and help:</strong> reply STOP at any time to stop all texts. You will get one confirmation and no further texts. Reply START to resubscribe. Reply HELP for help, or email <strong>{SUPPORT_EMAIL}</strong>.
+              </p>
+              <p>
+                <strong>Your number:</strong> mobile numbers and SMS consent are not shared with third parties or affiliates for marketing or promotional purposes. Messages are sent through our SMS provider, Telnyx, as described in our Privacy Policy.
+              </p>
+              <p>
+                <strong>Carriers:</strong> wireless carriers are not liable for delayed or undelivered messages.
+              </p>
+            </div>
           </section>
 
           <section>
             <h2 className="text-2xl font-heading font-medium text-midnight mt-8 mb-4">12. Dispute Resolution & Termination</h2>
             <p className="text-midnight/80 mb-3">
-              If you have a dispute with Fricaa, contact us first at <strong>fricaaeats@yahoo.com</strong>. These Terms are governed by the laws of British Columbia, Canada.
+              If you have a dispute with Fricaa, contact us first at <strong>{SUPPORT_EMAIL}</strong>. These Terms are governed by the laws of British Columbia, Canada.
             </p>
             <p className="text-midnight/80 mb-3">
               Either party may terminate the agreement. The effect of termination on pending orders, payouts, and reviews is described in Sections 5.7 and 6.4 above.

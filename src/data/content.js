@@ -30,6 +30,7 @@ export const FOOTER_LINKS = [
   { label: "Become a cook", to: "/become-a-cook" },
   { label: "Become a driver", to: "/become-a-driver" },
   { label: "Request a refund", to: "/refund-request" },
+  { label: "Text updates", to: "/sms-program" },
   { label: "Contact", to: "mailto:hello@fricaafoods.ca" },
   { label: "Instagram", to: "https://instagram.com/fricaafoods" },
 ];

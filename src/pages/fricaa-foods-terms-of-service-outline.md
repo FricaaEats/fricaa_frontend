@@ -27,7 +27,7 @@
 
 ## 2. Who Can Use the Platform
 
-- Minimum age requirement: users must be **18 years or older** to create an account, enforced at signup via an age verification step
+- Minimum age requirement: users must be **18 years of age or older** to place an order or use the Platform. Confirmed by agreeing to these Terms at checkout (or when applying as a Cook or Driver)
 - Accurate account information requirement, including accurate date of birth for age verification purposes
 - One account per person; account security responsibilities
 - Right to suspend/terminate accounts for violations

@@ -25,7 +25,7 @@ const FAKE = {
 };
 
 // The sentence the carriers will read. Verified against the page below, not assumed.
-const CONSENT_SENTENCE = "Text me order updates from Fricaa Foods. Msg & data rates may apply. Reply STOP to opt out.";
+const CONSENT_SENTENCE = "Text me order updates from Fricaa Foods. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out.";
 
 // Used only for the "SMS is not required" check, so the captcha does not block the
 // Pay button. Screenshots use the real Turnstile widget.
@@ -128,9 +128,7 @@ async function fillFakeDetails(page) {
 
 function consentLocators(page) {
   return {
-    age: page.locator("label", { hasText: "18 years of age" }),
     terms: page.locator("label", { hasText: "Terms of Service" }),
-    privacy: page.locator("label", { hasText: "Privacy Policy" }),
     area: page.locator("label", { hasText: "only delivers within Nanaimo" }),
     sms: page.locator("label", { hasText: "Text me order updates" }),
   };

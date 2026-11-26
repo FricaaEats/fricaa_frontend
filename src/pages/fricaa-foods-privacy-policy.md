@@ -23,6 +23,7 @@
 - Delivery address(es)
 - Order history (items, totals, order timestamps)
 - Payment information — handled entirely by Stripe (Section 4.1); Fricaa does not directly store full card numbers
+- **Remembered checkout details.** If you tick "Remember my details" at checkout, your name, email, phone number and delivery address are saved in your own browser so the form is filled in next time. This information stays on your device. You can remove it at any time by tapping "Not you?" at checkout or clearing your browser data.
 
 ### 2.2 From Cooks (Vendors)
 - Full name, email, phone number

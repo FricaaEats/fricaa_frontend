@@ -1,10 +1,12 @@
+import { EFFECTIVE_DATE, SUPPORT_EMAIL } from "../lib/smsConsent.js";
+
 export function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-cream px-5 py-12 md:px-20">
       <div className="mx-auto max-w-3xl">
         <h1 className="mb-2 text-4xl font-heading font-medium text-midnight">Privacy Policy</h1>
         <p className="text-sm text-midnight/60 mb-8">
-          Effective date: August 6, 2026 | Fricaa Foods | Contact: fricaaeats@yahoo.com
+          Effective date: {EFFECTIVE_DATE} | Fricaa Foods | Contact: {SUPPORT_EMAIL}
         </p>
 
         <div className="prose prose-sm max-w-none space-y-6">
@@ -24,6 +26,8 @@ export function PrivacyPolicyPage() {
               <li>Delivery address(es)</li>
               <li>Order history (items, totals, order timestamps)</li>
               <li>Payment information — handled entirely by Stripe; Fricaa does not directly store full card numbers</li>
+              <li>SMS consent (whether you ticked the text-updates box, and when), and a log of the order texts sent to you (phone number, message text, time, delivery status)</li>
+              <li>Remembered checkout details: if you tick "Remember my details" at checkout, your name, email, phone number and delivery address are saved in your own browser so the form is filled in next time. This information stays on your device. You can remove it at any time by tapping "Not you?" at checkout or clearing your browser data.</li>
             </ul>
 
             <h3 className="text-lg font-semibold text-midnight/90 mt-6 mb-2">2.2 From Cooks (Vendors)</h3>
@@ -92,6 +96,11 @@ export function PrivacyPolicyPage() {
             <p className="text-midnight/80 mb-3">
               Browser push notification delivery for Cooks and Drivers who opt in to pending-order/pending-delivery alerts.
             </p>
+
+            <h3 className="text-lg font-semibold text-midnight/90 mt-6 mb-2">4.6 Telnyx — SMS Text Messages</h3>
+            <p className="text-midnight/80 mb-3">
+              Fricaa Foods uses Telnyx to send order update text messages to customers who opt in at checkout. Telnyx processes the recipient's mobile number and the message content to deliver the message. <strong>Mobile numbers and SMS consent are not shared with third parties or affiliates for marketing or promotional purposes.</strong> You can opt out at any time by replying STOP.
+            </p>
           </section>
 
           <section>
@@ -108,6 +117,7 @@ export function PrivacyPolicyPage() {
             <h2 className="text-2xl font-heading font-medium text-midnight mt-8 mb-4">6. How Long We Keep Your Data</h2>
             <ul className="list-disc pl-6 text-midnight/80 space-y-2">
               <li>Order and transaction records are retained for six years to meet Canadian tax and financial record-keeping obligations</li>
+              <li>The text message log is kept with the related order records</li>
               <li>Other account data is retained only as long as needed to operate the platform, and deleted or anonymized on request</li>
               <li>Driver's licence numbers are retained only for as long as the individual remains an active Driver, then deleted</li>
             </ul>
@@ -126,27 +136,27 @@ export function PrivacyPolicyPage() {
           <section>
             <h2 className="text-2xl font-heading font-medium text-midnight mt-8 mb-4">8. Your Privacy Rights</h2>
             <p className="text-midnight/80 mb-3">
-              You may request access to, correction of, or deletion of your personal information by contacting <strong>fricaaeats@yahoo.com</strong>.
+              You may request access to, correction of, or deletion of your personal information by contacting <strong>{SUPPORT_EMAIL}</strong>.
             </p>
             <p className="text-midnight/80 mb-3">
               Deletion requests are subject to retention requirements — Fricaa Foods cannot delete records it is legally required to retain for tax purposes, but will delete or anonymize everything else on request.
             </p>
             <p className="text-midnight/80">
-              You may withdraw consent to marketing communications at any time; transactional messages tied to active orders cannot be opted out of while an order is in progress.
+              You can stop text messages at any time by replying STOP. Order emails tied to an active order are still sent.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-heading font-medium text-midnight mt-8 mb-4">9. Children's Privacy</h2>
             <p className="text-midnight/80">
-              Fricaa Foods requires all users to be 18 years of age or older. We do not knowingly collect personal information from anyone under 18.
+              Fricaa Foods requires all users to be 18 years of age or older. Customers confirm this by agreeing to our Terms of Service at checkout. We do not knowingly collect personal information from anyone under 18.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-heading font-medium text-midnight mt-8 mb-4">10. International / Cross-Border Data Storage</h2>
             <p className="text-midnight/80">
-              Fricaa Foods' primary database (Supabase) is hosted in the West US (Northern California) region. This means personal information collected by Fricaa Foods is stored and processed in the United States, not Canada. You should review the implications of this before using the platform.
+              Fricaa Foods' primary database (Supabase) is hosted in the West US (Northern California) region. This means personal information collected by Fricaa Foods is stored and processed in the United States, not Canada. You should review the implications of this before using the platform. The storage region of our SMS provider, Telnyx, is to be confirmed.
             </p>
           </section>
 
@@ -163,7 +173,7 @@ export function PrivacyPolicyPage() {
               For any questions about this Privacy Policy, or to make a data access/correction/deletion request:
             </p>
             <p className="font-semibold text-midnight mt-3">
-              Email: fricaaeats@yahoo.com
+              Email: {SUPPORT_EMAIL}
             </p>
           </section>
 
